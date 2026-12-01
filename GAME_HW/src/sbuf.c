@@ -1,31 +1,51 @@
+#include <stdlib.h>
 #include "sbuf.h"
-
-/* TODO bodies are placeholders. Implement the lecture's sbuf package. */
 
 void sbuf_init(sbuf_t *sp, int n)
 {
-    // TODO: Allocate n slots and initialize the mutex, slots, and items
-    // semaphores.
-    (void)sp;
-    (void)n;
+    sp->buf = Calloc(n, sizeof(int));
+    sp->n = n;
+    sp->front = 0;
+    sp->rear = 0;
+
+    Sem_init(&sp->mutex, 0, 1);
+    Sem_init(&sp->slots, 0, n);
+    Sem_init(&sp->items, 0, 0);
 }
 
 void sbuf_deinit(sbuf_t *sp)
 {
-    // TODO: Release the buffer and the semaphores.
-    (void)sp;
+    Sem_destroy(&sp->mutex);
+    Sem_destroy(&sp->slots);
+    Sem_destroy(&sp->items);
+
+    free(sp->buf);
 }
 
 void sbuf_insert(sbuf_t *sp, int item)
 {
-    // TODO: Wait for a free slot, insert item at the rear, announce an item.
-    (void)sp;
-    (void)item;
+    P(&sp->slots);
+    P(&sp->mutex);
+
+    sp->rear = (sp->rear + 1) % sp->n;
+    sp->buf[sp->rear] = item;
+
+    V(&sp->mutex);
+    V(&sp->items);
 }
 
 int sbuf_remove(sbuf_t *sp)
 {
-    // TODO: Wait for an item, remove it from the front, announce a free slot.
-    (void)sp;
-    return -1;
+    int item;
+
+    P(&sp->items);
+    P(&sp->mutex);
+
+    sp->front = (sp->front + 1) % sp->n;
+    item = sp->buf[sp->front];
+
+    V(&sp->mutex);
+    V(&sp->slots);
+
+    return item;
 }
