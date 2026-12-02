@@ -319,6 +319,7 @@ game_result_t game_add_tank(game_t *g, const char *name, int *id_out)
     ++g->stats.joins;
     add_event(g, "JOIN %d %s", t->id, t->name);
     if (spawn_tank(g, slot) == -1) { t->alive = 0; t->hp = 0; t->respawn_tick = g->tick; }
+    else check_tank_bullet_collision(g, slot);
     if (id_out) *id_out = t->id;
 done: write_unlock(g); return result;
 }
