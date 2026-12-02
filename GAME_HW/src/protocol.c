@@ -15,6 +15,7 @@ void protocol_parse(const char *line, command_t *cmd)
     };
 
     memset(cmd, 0, sizeof(*cmd)); 
+    if (!line) { cmd->type = CMD_EMPTY; return; }
     const char *p = line;
     while (*p && isspace((unsigned char)*p)) ++p;
     if (!*p) { cmd->type = CMD_EMPTY; return; }
