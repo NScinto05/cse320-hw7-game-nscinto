@@ -1,5 +1,6 @@
 #include <string.h>
 #include <strings.h>
+#include <ctype.h>
 #include "protocol.h"
 
 void protocol_parse(const char *line, command_t *cmd)
@@ -14,6 +15,9 @@ void protocol_parse(const char *line, command_t *cmd)
     };
 
     memset(cmd, 0, sizeof(*cmd)); 
+    const char *p = line;
+    while (*p && isspace((unsigned char)*p)) ++p;
+    if (!*p) { cmd->type = CMD_EMPTY; return; }
     
     size_t len = strlen(line);
     if (len >= sizeof(buf)) { cmd->type = CMD_BAD_ARGS; return; }
